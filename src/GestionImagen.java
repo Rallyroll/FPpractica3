@@ -37,6 +37,12 @@ public class GestionImagen {
                     break;
                 case 8:
                     // Guardar la imagen .txt
+                    String fichero = Teclado.leerString("Indique la ruta del archivo .txt donde guardar la imagen: ");
+                    System.out.println();
+                    boolean compresion = false;
+                    char compr = Teclado.leerSiNo("Compresion en la imagen?: ");
+                    if (compr == 'S') compresion = true;
+                    guardarImagen(imagen, fichero, compresion);s
                     break;
                 case 9:
                     // Cargar la imagen .txt
@@ -98,7 +104,32 @@ public class GestionImagen {
      * PIXELES              (int) x ANCHO x ALTO sin comprimir
      */
     public static void guardarImagen(Imagen imagen, String fichero, boolean comprimida) {
-
+        PrintWriter salida = null;
+        Paleta paleta = imagen.getPaleta();
+        try{
+            salida = new PrintWriter(fichero);
+            salida.println(imagen.getAncho());
+            salida.println(imagen.getAlto());
+            salida.println(imagen.getNumColores());
+            if (!comprimida){
+                salida.println(0);
+                for (int i = 0; i < paleta.getTamaño(); i++) {
+                    salida.println(paleta.getColorRGB(i));
+                }
+                for (int i = 0; i < imagen.getPixeles()[i].length; i++) {
+                    for (int j = 0; j < imagen.getPixeles().length; j++) {
+                        salida.print(imagen.getPixeles()[j][i]);
+                    }
+                    salida.println();
+                }
+            }
+        } catch (IOException ex) {
+            System.out.println("IOException al escribir: " + ex.getMessage());
+        } finally {
+            if (salida != null){
+                salida.close();
+            }
+        }
     }
 
     public static Imagen cargarImagen(String fichero) {
